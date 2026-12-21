@@ -72,6 +72,37 @@ So the habit tap goes nowhere instead of open → bounce:
   (fullscreen / keyboard), or bounds are empty. Follow dark/light mode.
 - The Block All bounce stays as the safety net.
 
+## Cover Shorts in feeds (phase 2b)
+
+Shorts shelves and Shorts thumbnails in Home, Subscriptions and search
+results get a cover too.
+- Find the Shorts shelf / Shorts item nodes (ids/labels from an inspector
+  dump on my phone, as with the tab) → one cover per visible item, sized
+  to its bounds, swallowing taps.
+- Reposition on `TYPE_VIEW_SCROLLED` / content changes; drop
+  `notificationTimeout` to ~0 while covers are on screen. Expect a small
+  lag on fast flings: pad covers a few dp and, if needed, hide the
+  whole feed area during a fling and redraw when it settles.
+- **Solid cover, not blur.** An overlay can't read YouTube's pixels to
+  blur them. Android's own window blur (API 31+) depends on the phone,
+  turns off in battery saver, and isn't reliable for accessibility
+  overlays. A dark patch with a small "Shorts hidden" label works
+  everywhere. Optional experiment: try real blur where the phone
+  supports it and fall back to solid.
+- Reuse Scrolless's existing cover system (`ContentCoverDetector`,
+  `BlockedContentOverlayManager`, `WindowAttachedContentOverlay`), which
+  today covers TikTok. Window-attached overlays (Android 14+) follow
+  YouTube's window during app-switch animations.
+
+## Step 0 at the PC: inspector dump
+
+Before phases 2 and 2b, add a debug action that dumps YouTube's node tree
+(ids, text, contentDescription, bounds) to a file. Dump: Home with a
+Shorts shelf, Subscriptions, search results with Shorts, the bottom bar
+in dark and light mode, in my phone's language. Keep the dumps as test
+fixtures (Scrolless already has accessibility tests in
+`app/src/test/.../accessibility/`).
+
 ## Housekeeping
 
 - Build **`ossRelease`** signed with my own key for daily use. The debug
